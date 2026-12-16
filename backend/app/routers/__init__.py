@@ -31,6 +31,7 @@ from .authorities import router as authorities_router
 from .case_intelligence import router as case_intelligence_router
 from .admin import router as admin_router
 from .evidence import router as evidence_router
+from .demo import router as demo_router
 
 __all__ = [
     "health_router",
@@ -63,4 +64,5 @@ __all__ = [
     "complaint_generator_router",
     "admin_router",
     "evidence_router",
+    "demo_router",
 ]

@@ -43,7 +43,8 @@ from app.routers import (
     authorities_router,
     case_intelligence_router,
     admin_router,
-    evidence_router
+    evidence_router,
+    demo_router
 )
 
 @asynccontextmanager
@@ -140,6 +141,8 @@ app.include_router(authorities_router)
 app.include_router(case_intelligence_router)
 app.include_router(admin_router)
 app.include_router(evidence_router)
+# Read-only, synthetic, opt-in demo surface (disabled unless VIDHIK_DEMO_MODE=true)
+app.include_router(demo_router)
 
 # Mount Static UI directory
 STATIC_DIR = Path(__file__).resolve().parent / "static"
