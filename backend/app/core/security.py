@@ -35,27 +35,33 @@ logger = logging.getLogger("vidhik.security.core")
 # ==============================================================================
 # CONFIGURATION
 # ==============================================================================
+INVALID_JWT_SECRET_PLACEHOLDERS = {
+    "vidhik-production-jwt-signed-token-secret-replace-with-64-char-hex",
+    "vidhik-production-jwt-signed-token-secret-2026-secure-key",
+    "change-me-in-production-use-a-strong-random-secret",
+}
+
+
 def _validate_jwt_secret_configuration(
     configured_secret: Optional[str] = None,
     runtime_environment: Optional[str] = None,
-) -> None:
-    """Fail closed in production when no JWT signing secret is configured."""
+) -> str:
+    """Refuse to start when JWT_SECRET_KEY is missing or still a placeholder."""
     if configured_secret is None:
         configured_secret = os.getenv("JWT_SECRET_KEY")
-    if runtime_environment is None:
-        runtime_environment = os.getenv(
-            "APP_ENV", os.getenv("ENV", os.getenv("ENVIRONMENT", "development"))
+    secret = (configured_secret or "").strip()
+    if not secret:
+        raise RuntimeError(
+            "JWT_SECRET_KEY must be configured (set a strong random secret in environment or .env)."
         )
-    is_render = os.getenv("RENDER", "").strip().lower() == "true"
-    is_production = runtime_environment.strip().lower() in ("production", "prod") or is_render
-    if is_production and not (
-        configured_secret and configured_secret.strip()
-    ):
-        raise RuntimeError("JWT_SECRET_KEY must be configured in production.")
+    if secret in INVALID_JWT_SECRET_PLACEHOLDERS or "replace-with" in secret.lower():
+        raise RuntimeError(
+            "JWT_SECRET_KEY must be configured to a real secret, not the .env.example placeholder."
+        )
+    return secret
 
 
-_validate_jwt_secret_configuration()
-JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "vidhik-production-jwt-signed-token-secret-2026-secure-key")
+JWT_SECRET_KEY = _validate_jwt_secret_configuration()
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))

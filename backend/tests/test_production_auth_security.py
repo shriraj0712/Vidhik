@@ -52,7 +52,7 @@ from app.services.auth_service import AuthService
 def test_jwt_configuration_fails_closed_in_production_without_secret():
     from app.core.security import _validate_jwt_secret_configuration
 
-    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY must be configured in production"):
+    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY must be configured"):
         _validate_jwt_secret_configuration(
             configured_secret="",
             runtime_environment="production",
@@ -67,20 +67,32 @@ def test_jwt_configuration_fails_closed_on_render_without_secret(monkeypatch):
     monkeypatch.delenv("ENVIRONMENT", raising=False)
     monkeypatch.setenv("RENDER", "true")
     assert is_production_environment() is True
-    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY must be configured in production"):
+    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY must be configured"):
         _validate_jwt_secret_configuration(configured_secret="")
 
 
-def test_jwt_configuration_preserves_local_development_fallback(monkeypatch):
-    from app.core.security import JWT_SECRET_KEY, _validate_jwt_secret_configuration
+@pytest.mark.parametrize(
+    "bad_secret",
+    [
+        None,
+        "",
+        "   ",
+        "vidhik-production-jwt-signed-token-secret-replace-with-64-char-hex",
+        "vidhik-production-jwt-signed-token-secret-2026-secure-key",
+        "change-me-in-production-use-a-strong-random-secret",
+    ],
+)
+def test_jwt_configuration_refuses_missing_or_placeholder_secret(monkeypatch, bad_secret):
+    from app.core.security import _validate_jwt_secret_configuration
 
-    # Existing local fallback remains unchanged; only production is fail-closed.
     monkeypatch.delenv("RENDER", raising=False)
-    _validate_jwt_secret_configuration(
-        configured_secret=None,
-        runtime_environment="development",
-    )
-    assert isinstance(JWT_SECRET_KEY, str) and JWT_SECRET_KEY
+    if bad_secret is None:
+        monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY must be configured"):
+        _validate_jwt_secret_configuration(
+            configured_secret=bad_secret,
+            runtime_environment="development",
+        )
 
 
 # =============================================================================
