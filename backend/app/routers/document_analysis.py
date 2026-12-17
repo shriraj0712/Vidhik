@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, 
 from psycopg2.extras import RealDictCursor
 
 from app.database import get_db
-from app.services.auth_service import get_current_user, require_lawyer, get_optional_user
+from app.services.auth_service import get_current_user, require_lawyer, require_lawyer_id, get_optional_user
 from app.services.document_parser_service import DocumentParserService, ParsedDocument
 from app.services.document_analysis_service import DocumentAnalysisService
 from app.schemas.document_analysis import (
@@ -175,7 +175,7 @@ def save_analysis_to_case(
     - Links Verified Statutory References directly to case (case_legal_sections)
     Requires explicit user action; never mutates cases automatically.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     try:
         return DocumentAnalysisService.save_analysis_to_case(
             db=db,

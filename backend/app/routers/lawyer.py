@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from psycopg2.extras import RealDictCursor
 
 from app.database import get_db
-from app.services.auth_service import require_lawyer
+from app.services.auth_service import require_lawyer, require_lawyer_id
 from app.services.lawyer_service import LawyerService
 from app.schemas.lawyer import (
     DashboardMetricsResponse,
@@ -49,7 +49,7 @@ def get_dashboard(
     - Upcoming hearings
     - Recent documents & activity feed
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     return LawyerService.get_dashboard_metrics(db, lawyer_id)
 
 
@@ -66,7 +66,7 @@ def get_clients(
     Retrieves a list of clients associated with the lawyer.
     Filterable by name, email, or phone.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     return LawyerService.list_clients(db, lawyer_id, search)
 
 
@@ -91,7 +91,7 @@ def get_client_details(
     """
     Retrieves full details for a client, including all associated cases.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     client = LawyerService.get_client(db, client_id, lawyer_id)
     if not client:
         raise HTTPException(
@@ -135,7 +135,7 @@ def get_cases(
     Retrieves a list of cases assigned to the lawyer.
     Filterable by status, case type, and search keyword.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     return LawyerService.list_cases(db, lawyer_id, search, status_filter, case_type)
 
 
@@ -148,7 +148,7 @@ def create_case(
     """
     Creates and registers a new case associated with a client and the authenticated lawyer.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     return LawyerService.create_case(db, lawyer_id, payload)
 
 
@@ -167,7 +167,7 @@ def get_case_detail(
     - Linked Statutory Sections
     - Activity Updates
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     case = LawyerService.get_case_detail(db, case_id, lawyer_id)
     if not case:
         raise HTTPException(
@@ -187,7 +187,7 @@ def update_case(
     """
     Updates case parameters (status, court, opposite party, case number, etc.).
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     case = LawyerService.update_case(db, case_id, lawyer_id, payload)
     if not case:
         raise HTTPException(
@@ -208,7 +208,7 @@ def update_court_reference(
     Updates or records user-verified official eCourts reference information for a case.
     Does not scrape eCourts; saves manually verified reference data (CNR, stage, hearing date).
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     case = LawyerService.update_court_reference(db, case_id, lawyer_id, payload)
     if not case:
         raise HTTPException(
@@ -232,7 +232,7 @@ def link_section_to_case(
     Associates a statutory provision discovered in Legal Research directly
     with the given case in the `case_legal_sections` database table.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     try:
         return LawyerService.link_section_to_case(db, case_id, lawyer_id, payload)
     except Exception as e:
@@ -252,7 +252,7 @@ def unlink_section_from_case(
     """
     Removes a statutory section association from the case.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     success = LawyerService.unlink_section_from_case(db, case_id, section_id, lawyer_id)
     if not success:
         raise HTTPException(
@@ -274,7 +274,7 @@ def get_documents(
     """
     Retrieves all documents associated with the lawyer's cases.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     return LawyerService.list_documents(db, lawyer_id, case_id)
 
 
@@ -287,7 +287,7 @@ def create_document(
     """
     Registers a new document associated with a case and client.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     return LawyerService.create_document(db, lawyer_id, payload)
 
 
@@ -300,7 +300,7 @@ def delete_document(
     """
     Removes a document record from the platform.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     if not LawyerService.delete_document(db, document_id, lawyer_id):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -320,7 +320,7 @@ def get_hearings(
     """
     Retrieves upcoming and previous court hearings for the lawyer.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     return LawyerService.list_hearings(db, lawyer_id)
 
 
@@ -333,7 +333,7 @@ def schedule_hearing(
     """
     Schedules a new court hearing for a case.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     return LawyerService.create_hearing(db, lawyer_id, payload)
 
 
@@ -347,7 +347,7 @@ def update_hearing(
     """
     Updates hearing date, time, court, judge, priority, or status.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     updated = LawyerService.update_hearing(db, hearing_id, lawyer_id, payload)
     if not updated:
         raise HTTPException(
@@ -369,7 +369,7 @@ def get_notes(
     """
     Retrieves all notes associated with a case. Pinned notes appear first.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     return LawyerService.list_notes(db, case_id, lawyer_id)
 
 
@@ -383,7 +383,7 @@ def add_note(
     """
     Adds a confidential legal note to a case.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     payload.case_id = case_id
     return LawyerService.create_note(db, lawyer_id, payload)
 
@@ -398,7 +398,7 @@ def edit_note(
     """
     Modifies title, content, or pin status of a note.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     updated = LawyerService.update_note(db, note_id, lawyer_id, payload)
     if not updated:
         raise HTTPException(
@@ -417,7 +417,7 @@ def delete_note(
     """
     Permanently deletes a case note.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     if not LawyerService.delete_note(db, note_id, lawyer_id):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -437,7 +437,7 @@ def get_lawyer_profile(
     """
     Retrieves the authenticated lawyer's verified credentials and practice details.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     profile = LawyerService.get_profile(db, lawyer_id)
     if not profile:
         raise HTTPException(
@@ -456,7 +456,7 @@ def update_lawyer_profile(
     """
     Updates lawyer practice details, Bar Council registration, and specializations.
     """
-    lawyer_id = current_lawyer.get("lawyer_id", 1)
+    lawyer_id = require_lawyer_id(current_lawyer)
     updated = LawyerService.update_profile(db, lawyer_id, payload)
     if not updated:
         raise HTTPException(

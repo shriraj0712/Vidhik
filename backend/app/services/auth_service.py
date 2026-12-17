@@ -591,7 +591,11 @@ class AuthService:
             """, (user_id, code_hash))
 
         # 3. Create persistent login session
-        lawyer_id = 1 if user_row["role"] == "lawyer" else None
+        lawyer_id = None
+        if user_row["role"] == "lawyer":
+            db.execute("SELECT lawyer_id FROM lawyers WHERE user_id = %s;", (user_id,))
+            l_row = db.fetchone()
+            lawyer_id = l_row["lawyer_id"] if l_row else None
         jwt_token = create_access_token(
             user_id=user_row["user_id"],
             email=user_row["email"],
@@ -844,7 +848,7 @@ class AuthService:
         if hasattr(db, "connection") and db.connection:
             db.connection.commit()
 
-        lawyer_id = user["lawyer_id"] or (1 if user["role"] == "lawyer" else None)
+        lawyer_id = user.get("lawyer_id")
 
         # 6. ENFORCE MANDATORY 2FA
         if user["two_factor_enabled"] and user["two_factor_secret"]:
@@ -1060,7 +1064,7 @@ class AuthService:
             )
 
         # 3. Issue signed JWT & refresh tokens
-        lawyer_id = user["lawyer_id"] or (1 if user["role"] == "lawyer" else None)
+        lawyer_id = user.get("lawyer_id")
         jwt_token = create_access_token(
             user_id=user["user_id"],
             email=user["email"],
@@ -1940,7 +1944,7 @@ def get_authenticated_user(
                 except Exception:
                     pass
 
-        lawyer_id = user_row["lawyer_id"] or (1 if user_row["role"] == "lawyer" else None)
+        lawyer_id = user_row.get("lawyer_id")
         return {
             "user_id": user_row["user_id"],
             "username": user_row["username"],
@@ -2008,13 +2012,24 @@ def require_citizen(user: dict = Depends(get_authenticated_user)) -> dict:
 
 
 def require_lawyer(user: dict = Depends(get_authenticated_user)) -> dict:
-    """Enforces that the authenticated user has lawyer privileges."""
-    if user.get("role") != "lawyer" and not user.get("lawyer_id"):
+    """Enforces that the authenticated user has lawyer privileges and a provisioned lawyer record."""
+    if user.get("role") != "lawyer" or not user.get("lawyer_id"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access restricted to verified lawyers."
+            detail="Access restricted to verified lawyers with an active lawyer profile."
         )
     return user
+
+
+def require_lawyer_id(current_lawyer: dict) -> int:
+    """Extracts the verified lawyer_id or raises HTTP 403 when absent."""
+    lawyer_id = current_lawyer.get("lawyer_id") if current_lawyer else None
+    if not lawyer_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access restricted to verified lawyers with an active lawyer profile."
+        )
+    return lawyer_id
 
 
 def require_admin(user: dict = Depends(get_authenticated_user)) -> dict:
