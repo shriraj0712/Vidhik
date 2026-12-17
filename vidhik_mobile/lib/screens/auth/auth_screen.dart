@@ -58,8 +58,6 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _configLoaded = false;
   bool _configLoadFailed = false;
 
-  bool get _showCaptchaNotice =>
-      !_captchaEnabled && (_configLoaded || _configLoadFailed);
   String _turnstileSiteKey = '';
   String? _captchaToken;
 
