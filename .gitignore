@@ -76,9 +76,11 @@ vidhik_unsaved_changes.patch
 .env.*
 !.env.example
 
-# Ignore SQL snapshots and local exports, while tracking schema migrations
+# Ignore SQL snapshots and local exports outside database/, while tracking database schema and SQL migrations
 *.sql
-!database/migrations/*.sql
+*.dump
+!database/*.sql
+!database/**/*.sql
 
 # Generated dependencies, builds, caches, and logs
 node_modules/
