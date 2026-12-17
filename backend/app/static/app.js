@@ -2168,8 +2168,8 @@ const App = {
               </div>
             </div>
             <div class="hearing-card-action">
-              <span class="badge badge-active">${h.reminder_date}</span>
-              <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">${h.reminder_time || '10:30 AM'}</div>
+              <span class="badge badge-active">${this.escape(h.reminder_date)}</span>
+              <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">${this.escape(h.reminder_time || '10:30 AM')}</div>
             </div>
           </div>
         `).join('');
@@ -2192,7 +2192,7 @@ const App = {
               </div>
             </div>
             <div class="matter-card-action">
-              <span class="badge badge-${c.status}">${c.status}</span>
+              <span class="badge badge-${this.escape(c.status)}">${this.escape(c.status)}</span>
               <div class="matter-action-btn">Open Brief →</div>
             </div>
           </div>
@@ -2231,7 +2231,7 @@ const App = {
               <div class="doc-row-name">📄 ${this.escape(d.document_name)}</div>
               <div class="doc-row-meta">
                 <span>${this.escape(d.case_title)}</span>
-                <span class="badge badge-completed">${d.document_type}</span>
+                <span class="badge badge-completed">${this.escape(d.document_type)}</span>
               </div>
             </div>
             <div class="doc-row-action">
@@ -2267,7 +2267,7 @@ const App = {
         <tr>
           <td>
             <strong>${this.escape(c.full_name)}</strong>
-            <div style="font-size: 11.5px; color: var(--text-muted);">ID: #${c.user_id}</div>
+            <div style="font-size: 11.5px; color: var(--text-muted);">ID: #${this.escape(c.user_id)}</div>
           </td>
           <td>${this.escape(c.email)}</td>
           <td>${this.escape(c.phone || 'N/A')}</td>
@@ -2354,8 +2354,8 @@ const App = {
           </td>
           <td>${this.escape(c.court_name || 'Court')}</td>
           <td>${this.escape(c.opposite_party || 'N/A')}</td>
-          <td>${c.filing_date || 'N/A'}</td>
-          <td><span class="badge badge-${c.status}">${c.status}</span></td>
+          <td>${this.escape(c.filing_date || 'N/A')}</td>
+          <td><span class="badge badge-${this.escape(c.status)}">${this.escape(c.status)}</span></td>
           <td style="text-align: right;">
             <button class="btn btn-primary btn-sm" onclick="App.openCaseDetail(${c.case_id})">Open Workspace →</button>
           </td>
@@ -2373,7 +2373,7 @@ const App = {
     try {
       const clientsData = await this.api('/api/lawyer/clients');
       select.innerHTML = clientsData.clients.map(cl => `
-        <option value="${cl.user_id}">${this.escape(cl.full_name)} (${cl.email})</option>
+        <option value="${this.escape(cl.user_id)}">${this.escape(cl.full_name)} (${this.escape(cl.email)})</option>
       `).join('');
       document.getElementById('modal-create-case').classList.add('active');
     } catch (err) {
@@ -2494,10 +2494,10 @@ const App = {
           <div style="padding: 12px 0; border-bottom: 1px solid var(--border-subtle);">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <strong>${this.escape(u.update_title)}</strong>
-              <span class="badge badge-completed">${u.update_type || 'Update'}</span>
+              <span class="badge badge-completed">${this.escape(u.update_type || 'Update')}</span>
             </div>
             <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">${this.escape(u.update_description)}</div>
-            <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">${new Date(u.update_date).toLocaleDateString()} • Logged by ${u.updated_by}</div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">${new Date(u.update_date).toLocaleDateString()} • Logged by ${this.escape(u.updated_by)}</div>
           </div>
         `).join('');
       }
@@ -2514,8 +2514,8 @@ const App = {
       } else {
         docBody.innerHTML = data.documents.map(d => `
           <tr>
-            <td><strong>📄 ${this.escape(d.document_name)}</strong><div style="font-size: 11px; color: var(--text-muted);">${d.description || ''}</div></td>
-            <td><span class="badge badge-completed">${d.document_type}</span></td>
+            <td><strong>📄 ${this.escape(d.document_name)}</strong><div style="font-size: 11px; color: var(--text-muted);">${this.escape(d.description || '')}</div></td>
+            <td><span class="badge badge-completed">${this.escape(d.document_type)}</span></td>
             <td>${(d.file_size_bytes / 1024 / 1024).toFixed(1)} MB</td>
             <td>${new Date(d.created_at).toLocaleDateString()}</td>
             <td style="text-align: right;">
@@ -2538,9 +2538,9 @@ const App = {
               <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">${this.escape(h.notes || '')}</div>
             </div>
             <div style="text-align: right;">
-              <span class="badge badge-${h.status}">${h.status}</span>
-              <div style="font-size: 14.5px; font-weight: 700; color: var(--accent-primary); margin-top: 4px;">${h.reminder_date}</div>
-              <div style="font-size: 12px; color: var(--text-muted);">${h.reminder_time || '10:30 AM'}</div>
+              <span class="badge badge-${this.escape(h.status)}">${this.escape(h.status)}</span>
+              <div style="font-size: 14.5px; font-weight: 700; color: var(--accent-primary); margin-top: 4px;">${this.escape(h.reminder_date)}</div>
+              <div style="font-size: 12px; color: var(--text-muted);">${this.escape(h.reminder_time || '10:30 AM')}</div>
             </div>
           </div>
         `).join('');
@@ -2581,12 +2581,12 @@ const App = {
           <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow-sm);">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
               <div>
-                <span class="badge badge-active" style="margin-bottom: 6px;">Section ${s.section_number}</span>
+                <span class="badge badge-active" style="margin-bottom: 6px;">Section ${this.escape(s.section_number)}</span>
                 <h4 style="font-size: 16px; color: var(--text-primary);">${this.escape(s.section_title || 'Section')}</h4>
                 <div style="font-size: 13.5px; color: var(--accent-cyan); font-weight: 500;">📖 ${this.escape(s.law_name)}</div>
               </div>
               <div style="text-align: right;">
-                <span class="badge badge-completed">Relevance: ${s.relevance_score}%</span>
+                <span class="badge badge-completed">Relevance: ${this.escape(s.relevance_score)}%</span>
                 <button class="btn btn-danger btn-sm" style="margin-top: 6px; display: block; margin-left: auto;" onclick="App.unlinkSectionFromCase(${s.section_id})">Unlink</button>
               </div>
             </div>
@@ -2621,11 +2621,11 @@ const App = {
         <tr>
           <td>
             <strong>📄 ${this.escape(d.document_name)}</strong>
-            <div style="font-size: 11px; color: var(--text-muted);">${d.description || ''}</div>
+            <div style="font-size: 11px; color: var(--text-muted);">${this.escape(d.description || '')}</div>
           </td>
           <td><a href="javascript:void(0)" onclick="App.openCaseDetail(${d.case_id})" style="color: var(--accent-primary); text-decoration: none;">${this.escape(d.case_title)}</a></td>
           <td>${this.escape(d.client_name || 'Client')}</td>
-          <td><span class="badge badge-completed">${d.document_type}</span></td>
+          <td><span class="badge badge-completed">${this.escape(d.document_type)}</span></td>
           <td>${(d.file_size_bytes / 1024 / 1024).toFixed(1)} MB</td>
           <td>${new Date(d.created_at).toLocaleDateString()}</td>
           <td style="text-align: right;">
@@ -2646,7 +2646,7 @@ const App = {
       const casesData = await this.api('/api/lawyer/cases');
       select.innerHTML = casesData.cases.map(c => `
         <option value="${c.case_id}" ${caseId && caseId == c.case_id ? 'selected' : ''}>
-          ${this.escape(c.case_title)} (${c.case_number || 'Brief'})
+          ${this.escape(c.case_title)} (${this.escape(c.case_number || 'Brief')})
         </option>
       `).join('');
       document.getElementById('modal-upload-doc').classList.add('active');
@@ -2714,7 +2714,7 @@ const App = {
     const list = tab === 'upcoming' ? this.cachedHearings?.upcoming : this.cachedHearings?.past;
 
     if (!list || list.length === 0) {
-      container.innerHTML = `<div class="empty-state"><div class="empty-state-title">No ${tab} hearings</div><div class="empty-state-desc">Use the button above to schedule your next court date.</div></div>`;
+      container.innerHTML = `<div class="empty-state"><div class="empty-state-title">No ${this.escape(tab)} hearings</div><div class="empty-state-desc">Use the button above to schedule your next court date.</div></div>`;
       return;
     }
 
@@ -2723,8 +2723,8 @@ const App = {
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
           <div>
             <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
-              <span class="badge badge-${h.status}">${h.status}</span>
-              <span class="badge badge-${h.priority}">${h.priority} Priority</span>
+              <span class="badge badge-${this.escape(h.status)}">${this.escape(h.status)}</span>
+              <span class="badge badge-${this.escape(h.priority)}">${this.escape(h.priority)} Priority</span>
             </div>
             <h3 style="font-size: 17px; color: var(--text-primary);">${this.escape(h.title)}</h3>
             <div style="font-size: 13.5px; color: var(--accent-cyan); margin-top: 4px;">
@@ -2736,8 +2736,8 @@ const App = {
             ${h.notes ? `<div style="font-size: 12.5px; color: var(--text-muted); margin-top: 8px; background: var(--bg-primary); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">📝 Notes: ${this.escape(h.notes)}</div>` : ''}
           </div>
           <div style="text-align: right;">
-            <div style="font-size: 18px; font-weight: 700; color: var(--accent-primary); font-family: 'Outfit';">${h.reminder_date}</div>
-            <div style="font-size: 13px; color: var(--text-muted);">${h.reminder_time || '10:30 AM'}</div>
+            <div style="font-size: 18px; font-weight: 700; color: var(--accent-primary); font-family: 'Outfit';">${this.escape(h.reminder_date)}</div>
+            <div style="font-size: 13px; color: var(--text-muted);">${this.escape(h.reminder_time || '10:30 AM')}</div>
           </div>
         </div>
       </div>
@@ -2752,7 +2752,7 @@ const App = {
       const casesData = await this.api('/api/lawyer/cases');
       select.innerHTML = casesData.cases.map(c => `
         <option value="${c.case_id}" ${caseId && caseId == c.case_id ? 'selected' : ''}>
-          ${this.escape(c.case_title)} (${c.case_number || 'Brief'})
+          ${this.escape(c.case_title)} (${this.escape(c.case_number || 'Brief')})
         </option>
       `).join('');
       document.getElementById('modal-schedule-hearing').classList.add('active');
@@ -2918,7 +2918,7 @@ const App = {
 
         container.innerHTML = `
           <div style="margin-bottom: 16px; font-size: 13.5px; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <span>Found <strong>${authData.total || authData.recommendations.length}</strong> verified judicial authorities (${authData.source_status || 'verified'}).</span>
+            <span>Found <strong>${this.escape(authData.total || authData.recommendations.length)}</strong> verified judicial authorities (${this.escape(authData.source_status || 'verified')}).</span>
             <span class="badge badge-active" style="font-size: 11px;">Zero Hallucination Guaranteed</span>
           </div>
           ${authData.recommendations.map(a => `
@@ -2927,7 +2927,7 @@ const App = {
                 <div>
                   <span class="badge badge-predecessor" style="margin-bottom: 6px;">${this.escape(a.citation || 'Landmark Decision')}</span>
                   <h3 style="font-size: 16.5px; color: var(--text-primary); margin: 2px 0 4px;">${this.escape(a.case_name)}</h3>
-                  <div style="font-size: 12.5px; color: var(--accent-cyan); font-weight: 500;">🏛️ ${this.escape(a.court)}${a.judgment_date ? ` • ${a.judgment_date}` : ''}</div>
+                  <div style="font-size: 12.5px; color: var(--accent-cyan); font-weight: 500;">🏛️ ${this.escape(a.court)}${a.judgment_date ? ` • ${this.escape(a.judgment_date)}` : ''}</div>
                 </div>
                 <div style="text-align: right;">
                   <span class="badge badge-active">Relevance: ${Math.round((a.relevance_score || 0) * 100)}%</span>
@@ -3010,7 +3010,7 @@ const App = {
                 <div style="font-size: 13px; color: var(--accent-cyan); font-weight: 500;">📖 ${this.escape(r.law_name)}</div>
               </div>
               <div style="text-align: right;">
-                <span class="badge badge-completed">${r.jurisdiction || 'Central'}</span>
+                <span class="badge badge-completed">${this.escape(r.jurisdiction || 'Central')}</span>
               </div>
             </div>
 
@@ -3023,7 +3023,7 @@ const App = {
               <button class="btn btn-secondary btn-sm" onclick="App.viewFullProvisionDetail(${r.section_id})">
                 📖 View Verbatim Section
               </button>
-              <button class="btn btn-secondary btn-sm" onclick="App.inspectSectionContextGraph('${this.escape(r.section_number)}', '${this.escape(r.law_name)}')">
+              <button class="btn btn-secondary btn-sm" onclick="App.inspectSectionContextGraph('${this.escapeForJs(r.section_number)}', '${this.escapeForJs(r.law_name)}')">
                 ⚡ Context Graph
               </button>
               ${isCitizen ? `
@@ -3031,7 +3031,7 @@ const App = {
                   🔖 Bookmark Section
                 </button>
               ` : `
-                <button class="btn btn-primary btn-sm" onclick="App.openLinkToCaseModal(${r.section_id}, '${this.escape(r.section_number)}', '${this.escape(r.law_name)}')">
+                <button class="btn btn-primary btn-sm" onclick="App.openLinkToCaseModal(${r.section_id}, '${this.escapeForJs(r.section_number)}', '${this.escapeForJs(r.law_name)}')">
                   🔗 Link to Case Brief
                 </button>
               `}
@@ -3287,7 +3287,7 @@ const App = {
       const casesData = await this.api('/api/lawyer/cases');
       select.innerHTML = casesData.cases.map(c => `
         <option value="${c.case_id}" ${this.currentCaseId && this.currentCaseId == c.case_id ? 'selected' : ''}>
-          ${this.escape(c.case_title)} (${c.case_number || 'Brief'})
+          ${this.escape(c.case_title)} (${this.escape(c.case_number || 'Brief')})
         </option>
       `).join('');
       document.getElementById('modal-link-provision').classList.add('active');
@@ -4109,7 +4109,7 @@ const App = {
     } else {
       oList.innerHTML = data.obligations_and_rights.map(o => `
         <div style="padding: 10px 0; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: flex-start; gap: 12px;">
-          <span class="badge ${o.type === 'obligation' ? 'badge-mandatory' : 'badge-supporting'}">${o.type.toUpperCase()}</span>
+          <span class="badge ${o.type === 'obligation' ? 'badge-mandatory' : 'badge-supporting'}">${this.escape((o.type || '').toUpperCase())}</span>
           <div>
             <strong style="font-size: 13.5px; color: var(--text-primary);">${this.escape(o.party)}:</strong>
             <span style="font-size: 13.5px; color: var(--text-secondary); margin-left: 4px;">${this.escape(o.description)}</span>
@@ -4124,11 +4124,11 @@ const App = {
       rList.innerHTML = '<div class="card"><div class="empty-state"><div class="empty-state-desc">No rule-based potential legal issues detected in this document.</div></div></div>';
     } else {
       rList.innerHTML = data.identified_risks.map(r => `
-        <div class="risk-card severity-${r.severity.toLowerCase()}">
+        <div class="risk-card severity-${this.escape((r.severity || '').toLowerCase())}">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <strong style="font-size: 15px; color: var(--text-primary);">${this.escape(r.title)}</strong>
             <span class="badge ${r.severity === 'High' ? 'badge-mandatory' : (r.severity === 'Medium' ? 'badge-supporting' : 'badge-completed')}">
-              ${r.severity} Priority Issue
+              ${this.escape(r.severity)} Priority Issue
             </span>
           </div>
           <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 8px;">
@@ -4170,7 +4170,7 @@ const App = {
         <div style="padding: 10px 0; border-bottom: 1px solid var(--border-subtle);">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <strong style="font-size: 14px; color: var(--text-primary);">${this.escape(a.task)}</strong>
-            <span class="badge ${a.priority === 'High' ? 'badge-mandatory' : 'badge-completed'}">${a.priority}</span>
+            <span class="badge ${a.priority === 'High' ? 'badge-mandatory' : 'badge-completed'}">${this.escape(a.priority)}</span>
           </div>
           <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
             👤 Assigned: ${this.escape(a.responsible_party || 'Advocate')} • Trigger: ${this.escape(a.deadline_or_trigger || 'Prior to filing')}
@@ -4256,7 +4256,7 @@ const App = {
       const data = await this.api('/api/lawyer/cases');
       select.innerHTML = (data.cases || []).map(c => `
         <option value="${c.case_id}" ${this.activeAnalysisResult.case_id === c.case_id ? 'selected' : ''}>
-          ${this.escape(c.case_title)} (${c.case_number || 'Brief'})
+          ${this.escape(c.case_title)} (${this.escape(c.case_number || 'Brief')})
         </option>
       `).join('');
       document.getElementById('modal-save-analysis-to-case').classList.add('active');
@@ -4511,7 +4511,7 @@ const App = {
                 ${c.lawyer_name ? `<div class="matter-counsel">Assigned Counsel: ${this.escape(c.lawyer_name)}</div>` : ''}
               </div>
               <div class="matter-card-action">
-                <span class="badge badge-${c.status}">${c.status}</span>
+                <span class="badge badge-${this.escape(c.status)}">${this.escape(c.status)}</span>
                 <div class="matter-action-btn">View Matter →</div>
               </div>
             </div>
@@ -4539,8 +4539,8 @@ const App = {
                 </div>
               </div>
               <div class="hearing-card-action">
-                <span class="badge badge-active">${h.reminder_date}</span>
-                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">${h.reminder_time || '10:30 AM'}</div>
+                <span class="badge badge-active">${this.escape(h.reminder_date)}</span>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">${this.escape(h.reminder_time || '10:30 AM')}</div>
               </div>
             </div>
           `).join('');
@@ -4587,7 +4587,7 @@ const App = {
               <div class="doc-row-body">
                 <div class="doc-row-name">📄 ${this.escape(d.document_name)}</div>
                 <div class="doc-row-meta">
-                  <span class="badge badge-completed">${d.document_type || 'Attached'}</span>
+                  <span class="badge badge-completed">${this.escape(d.document_type || 'Attached')}</span>
                   <span>${this.escape(d.case_title || 'Legal Matter')}</span>
                 </div>
               </div>
@@ -4683,7 +4683,7 @@ const App = {
                       </div>
                     </div>
                     <div class="search-history-action">
-                      <button class="search-again-btn" onclick="App.reSearchFromHistory('${this.escape(s.query_text)}', '${this.escape(s.filters && s.filters.jurisdiction ? s.filters.jurisdiction : '')}')">Search Again</button>
+                      <button class="search-again-btn" onclick="App.reSearchFromHistory('${this.escapeForJs(s.query_text)}', '${this.escapeForJs(s.filters && s.filters.jurisdiction ? s.filters.jurisdiction : '')}')">Search Again</button>
                     </div>
                   </div>
                 `).join('')}
@@ -4753,7 +4753,7 @@ const App = {
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
           <div style="flex: 1 1 260px; min-width: 0;">
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px;">
-              <span class="badge badge-${c.status}">${c.status}</span>
+              <span class="badge badge-${this.escape(c.status)}">${this.escape(c.status)}</span>
               <span class="badge badge-completed">${this.escape(c.case_type || 'Civil Matter')}</span>
               ${c.case_number ? `<span style="font-size: 12px; color: var(--accent-cyan); font-family: monospace; word-break: break-all;">${this.escape(c.case_number)}</span>` : ''}
             </div>
@@ -4782,7 +4782,7 @@ const App = {
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted); flex-wrap: wrap; gap: 8px;">
           <div style="display: flex; gap: 8px; align-items: center;">
-            <span>${c.filing_date ? `Filing Date: ${c.filing_date}` : (c.created_at ? `Created: ${new Date(c.created_at).toLocaleDateString()}` : '')}</span>
+            <span>${c.filing_date ? `Filing Date: ${this.escape(c.filing_date)}` : (c.created_at ? `Created: ${new Date(c.created_at).toLocaleDateString()}` : '')}</span>
             ${c.case_id === this.activeCaseId ? `<span class="badge badge-active" style="font-size: 10px;">★ ACTIVE CASE</span>` : ''}
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -4930,8 +4930,8 @@ const App = {
               ${h.notes ? `<div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">📝 ${this.escape(h.notes)}</div>` : ''}
             </div>
             <div style="text-align: right;">
-              <span class="badge badge-active">${h.reminder_date}</span>
-              <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">${h.reminder_time || '10:30 AM'}</div>
+              <span class="badge badge-active">${this.escape(h.reminder_date)}</span>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">${this.escape(h.reminder_time || '10:30 AM')}</div>
             </div>
           </div>
         `).join('');
@@ -5823,7 +5823,7 @@ const App = {
           </div>
         </div>
         <div>
-          <button class="search-again-btn" onclick="App.reSearchFromHistory('${this.escape(s.query_text)}', '${this.escape(s.filters && s.filters.jurisdiction ? s.filters.jurisdiction : '')}')">
+          <button class="search-again-btn" onclick="App.reSearchFromHistory('${this.escapeForJs(s.query_text)}', '${this.escapeForJs(s.filters && s.filters.jurisdiction ? s.filters.jurisdiction : '')}')">
             🔄 Search Again
           </button>
         </div>
@@ -6422,7 +6422,7 @@ const App = {
 
             <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 11.5px; color: var(--text-muted);">Match Score: <strong>${Math.round((l.match_score || 0.8) * 100)}%</strong></span>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="App.showToast('Chambers contact: ' + App.escape('${l.email || l.phone || 'Available via Vidhik Desk'}'), 'info')">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="App.showToast('Chambers contact: ${this.escapeForJs(l.email || l.phone || 'Available via Vidhik Desk')}', 'info')">
                 View Contact
               </button>
             </div>
@@ -6441,10 +6441,10 @@ const App = {
       } else {
         procTimeline.innerHTML = stages.map(s => `
           <div class="procedure-timeline-step">
-            <div class="procedure-timeline-marker">${s.step_number || s.stage_number}</div>
+            <div class="procedure-timeline-marker">${this.escape(s.step_number || s.stage_number)}</div>
             <div class="card" style="padding: 14px 18px;">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
-                <strong style="color: var(--text-primary); font-size: 15px;">Stage ${s.step_number || s.stage_number}: ${this.escape(s.stage_name)}</strong>
+                <strong style="color: var(--text-primary); font-size: 15px;">Stage ${this.escape(s.step_number || s.stage_number)}: ${this.escape(s.stage_name)}</strong>
                 ${s.expected_timeline || s.estimated_timeframe ? `<span class="badge badge-completed" style="font-size: 11px;">⏱️ ${this.escape(s.expected_timeline || s.estimated_timeframe)}</span>` : ''}
               </div>
               <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 8px 0; line-height: 1.5;">${this.escape(s.description || s.likely_action)}</p>
@@ -6546,7 +6546,7 @@ const App = {
                 <span class="badge badge-completed">${this.escape(c.case_type || 'Civil Matter')}</span>
               </div>
               <div style="font-size: 12.5px; color: var(--text-muted);">
-                ${c.case_number ? `Case #${c.case_number} • ` : ''}🏛️ ${this.escape(c.court || 'Court')} • Status: <strong>${this.escape(c.status || 'Active')}</strong>
+                ${c.case_number ? `Case #${this.escape(c.case_number)} • ` : ''}🏛️ ${this.escape(c.court || 'Court')} • Status: <strong>${this.escape(c.status || 'Active')}</strong>
               </div>
             </div>
             <div>
@@ -6778,12 +6778,12 @@ const App = {
               <div style="padding: 12px 14px; border-radius: var(--radius-sm); background: rgba(15, 23, 42, 0.5); border-left: 3px solid ${severityColor}; border-top: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); margin-bottom: 10px;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                   <span style="font-weight: 600; font-size: 13px; color: #F8FAFC;">${this.escape(a.alert_type.replace(/_/g, ' '))}</span>
-                  <span style="font-size: 10px; color: ${severityColor}; font-weight: 700; text-transform: uppercase;">${a.severity}</span>
+                  <span style="font-size: 10px; color: ${severityColor}; font-weight: 700; text-transform: uppercase;">${this.escape(a.severity)}</span>
                 </div>
                 <p style="font-size: 12px; color: var(--text-secondary); margin: 4px 0;">${this.escape(a.message)}</p>
                 <div style="font-size: 10.5px; color: var(--text-muted); display: flex; justify-content: space-between;">
                   <span>📍 ${this.escape(a.location || 'Local')} (${this.escape(a.ip_address)})</span>
-                  <span>${alertDate}</span>
+                  <span>${this.escape(alertDate)}</span>
                 </div>
               </div>
             `;
@@ -7836,8 +7836,14 @@ const App = {
   },
 
   escapeForJs(str) {
-    if (!str) return '';
-    return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, ' ');
+    if (!str && str !== 0) return '';
+    const jsEscaped = String(str)
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/"/g, '\\"')
+      .replace(/\r/g, ' ')
+      .replace(/\n/g, ' ');
+    return this.escape(jsEscaped);
   },
 
   copyText(text) {
@@ -8794,16 +8800,16 @@ const App = {
     container.innerHTML = `
       <div class="card" style="border-left: 4px solid var(--accent-primary); padding: 24px;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-          <span class="badge badge-active">${authType}</span>
+          <span class="badge badge-active">${this.escape(authType)}</span>
           <span style="font-size: 11.5px; color: var(--text-muted);">Jurisdiction: ${this.escape(rawReq.loc)}</span>
         </div>
 
         <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
-          ${authName}
+          ${this.escape(authName)}
         </h3>
 
         <div style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">
-          <strong>Why this authority is appropriate:</strong> This forum exercises exclusive territorial and pecuniary jurisdiction under the <em>${act}</em> to investigate grievances, summon opposing parties, and order statutory monetary compensation or remedial injunctions.
+          <strong>Why this authority is appropriate:</strong> This forum exercises exclusive territorial and pecuniary jurisdiction under the <em>${this.escape(act)}</em> to investigate grievances, summon opposing parties, and order statutory monetary compensation or remedial injunctions.
         </div>
 
         <!-- Required Documents Checklist -->
@@ -8823,8 +8829,8 @@ const App = {
 
         <!-- Portals & Helpline -->
         <div style="background: var(--bg-elevated); padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 18px; font-size: 12.5px; line-height: 1.6;">
-          <div>🌐 <strong>Filing Portal:</strong> <a href="https://${portal}" target="_blank" rel="noopener" style="color: var(--accent-cyan); text-decoration: underline;">${portal} ↗</a></div>
-          <div>📞 <strong>Official Helpline:</strong> <strong style="color: var(--text-primary);">${helpline}</strong></div>
+          <div>🌐 <strong>Filing Portal:</strong> <a href="https://${this.escape(portal)}" target="_blank" rel="noopener" style="color: var(--accent-cyan); text-decoration: underline;">${this.escape(portal)} ↗</a></div>
+          <div>📞 <strong>Official Helpline:</strong> <strong style="color: var(--text-primary);">${this.escape(helpline)}</strong></div>
         </div>
 
         <!-- Escalation Ladder -->
@@ -8921,7 +8927,7 @@ const App = {
         <div class="advocate-card">
           <div>
             <div style="display: flex; gap: 14px; margin-bottom: 14px;">
-              <div class="advocate-avatar">${initials}</div>
+              <div class="advocate-avatar">${this.escape(initials)}</div>
               <div style="flex: 1; min-width: 0;">
                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                   <h4 style="font-size: 15.5px; font-weight: 700; color: var(--text-primary); margin: 0;">
@@ -9138,7 +9144,7 @@ const App = {
               <strong>Purpose:</strong> ${this.escape(data.hearing_purpose)}
             </div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="App.showToast('Reminder added to calendar for ${this.escape(data.next_hearing_date)}', 'success')">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="App.showToast('Reminder added to calendar for ${this.escapeForJs(data.next_hearing_date)}', 'success')">
             🔔 Set Hearing Reminder
           </button>
         </div>
@@ -9162,7 +9168,7 @@ const App = {
           <div style="font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 10px;">Case Lifecycle Progress</div>
           <div class="case-progress-track">
             ${data.stages.map((st, i) => `
-              <div class="case-stage-node ${st.status}">
+              <div class="case-stage-node ${this.escape(st.status)}">
                 <div class="stage-dot">${st.status === 'completed' ? '✓' : (i + 1)}</div>
                 <span>${this.escape(st.name)}</span>
               </div>
@@ -9478,7 +9484,7 @@ const App = {
         <div>
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
             <span class="badge" style="background: var(--bg-elevated); color: var(--accent-primary); font-weight: 700;">${this.escape(a.short_name || 'Act')}</span>
-            <span style="font-size: 11.5px; color: var(--text-muted);">${a.year || '2023'}</span>
+            <span style="font-size: 11.5px; color: var(--text-muted);">${this.escape(a.year || '2023')}</span>
           </div>
           <h4 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
             ${this.escape(a.act_name)}
@@ -9489,8 +9495,8 @@ const App = {
         </div>
 
         <div style="border-top: 1px solid var(--border-subtle); padding-top: 10px; display: flex; align-items: center; justify-content: space-between;">
-          <span style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">${a.total_sections || 0} Sections</span>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="App.exploreActProvisions('${a.act_id}', '${this.escapeForJs(a.act_name)}')">
+          <span style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">${this.escape(a.total_sections || 0)} Sections</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="App.exploreActProvisions('${this.escapeForJs(a.act_id)}', '${this.escapeForJs(a.act_name)}')">
             Inspect Provisions →
           </button>
         </div>
@@ -9552,7 +9558,7 @@ const App = {
       box.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
           <span style="font-size: 13.5px; font-weight: 700; color: var(--accent-emerald);">✓ Verified Predecessor Match</span>
-          <span class="badge badge-active">${law} Sec ${sec}</span>
+          <span class="badge badge-active">${this.escape(law)} Sec ${this.escape(sec)}</span>
         </div>
         <div style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
           → Modern Provision: ${this.escape(match.new_sec)}
@@ -9571,10 +9577,10 @@ const App = {
       // General heuristic lookup
       box.innerHTML = `
         <div style="font-size: 14px; color: var(--text-primary); margin-bottom: 6px;">
-          Searching predecessor mapping for <strong>${law} Section ${sec}</strong>...
+          Searching predecessor mapping for <strong>${this.escape(law)} Section ${this.escape(sec)}</strong>...
         </div>
         <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
-          Under the replacement scheme of 01-07-2024, ${law} has been repealed and succeeded by the corresponding 2023 Sanhita. You can use the AI Assistant or Legal Research to query the full contextual text.
+          Under the replacement scheme of 01-07-2024, ${this.escape(law)} has been repealed and succeeded by the corresponding 2023 Sanhita. You can use the AI Assistant or Legal Research to query the full contextual text.
         </div>
       `;
     }
@@ -9701,11 +9707,11 @@ const App = {
 
     let title = typeof titleOrDoc === 'string' ? titleOrDoc : (titleOrDoc.title || titleOrDoc.document_name || 'Legal Document');
     let docMeta = typeof titleOrDoc === 'object' && titleOrDoc !== null ? { ...titleOrDoc, ...meta } : (meta || {});
-    let bodyHtml = contentHtml || docMeta.content || docMeta.description || '';
+    let bodyHtml = contentHtml || '';
 
-    // If bodyHtml is short or raw text, format cleanly into statutory pleading structure
-    if (!bodyHtml || bodyHtml.trim().length === 0 || (!bodyHtml.includes('<p>') && !bodyHtml.includes('<div>'))) {
-      const rawText = bodyHtml.trim();
+    // Only treat explicit contentHtml as pre-formatted HTML; escape raw content/description safely
+    if (!contentHtml) {
+      const rawText = String(docMeta.content || docMeta.description || '').trim();
       bodyHtml = `
         <div class="legal-pleading-header" style="text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1.5px solid var(--border-subtle);">
           <h3 style="margin: 0 0 6px 0; text-transform: uppercase; font-size: 15px; letter-spacing: 0.05em; color: var(--text-primary);">IN THE APPROPRIATE JUDICIAL / ADMINISTRATIVE FORUM</h3>
@@ -9978,13 +9984,13 @@ const App = {
         }
       }
 
-      const userDisplay = l.user_id ? `<code>UID-${l.user_id}</code>` : '<span style="color:var(--text-muted); font-style: italic;">system</span>';
+      const userDisplay = l.user_id ? `<code>UID-${this.escape(l.user_id)}</code>` : '<span style="color:var(--text-muted); font-style: italic;">system</span>';
       const detailsDisplay = this.escape(l.details || l.description || 'Standard security event');
       const ipDisplay = `<code>${this.escape(l.ip_address || '127.0.0.1')}</code>`;
 
       return `
         <tr>
-          <td class="col-log-id"><code>#${logId}</code></td>
+          <td class="col-log-id"><code>#${this.escape(logId)}</code></td>
           <td class="col-time"><span style="color: var(--text-secondary); font-variant-numeric: tabular-nums;">${formattedDate}</span></td>
           <td class="col-user">${userDisplay}</td>
           <td class="col-action">${actionBadge}</td>
@@ -10022,7 +10028,7 @@ const App = {
         const formattedDate = u.created_at ? new Date(u.created_at).toLocaleDateString() : '--';
         return `
           <tr>
-            <td><code>UID-${u.user_id}</code></td>
+            <td><code>UID-${this.escape(u.user_id)}</code></td>
             <td><strong>${this.escape(u.full_name || 'User')}</strong></td>
             <td>${this.escape(u.email || '--')}</td>
             <td>${roleBadge}</td>
